@@ -67,7 +67,7 @@
         margin-bottom: 12px;
     }
     .overlay p { color: #b0b0d0; margin-bottom: 8px; font-size: 1rem; }
-    .overlay .hint { font-size: 0.9rem; color: #8080a0; margin-top: 14px; }
+    .overlay .hint { font-size: 0.9rem; color: #8080a0; margin-top: 14px; white-space: pre-line; line-height: 1.4; }
 
     .btn-row {
         display: flex;
@@ -153,8 +153,8 @@
                 <p>Догони мужика! Он убегает и прыгает через препятствия.</p>
             </div>
         </div>
-        <p class="hint"> тап — прыжок (есть еще двойной).
-        чтобы попасть в меню обнови страницу</p>
+        <p class="hint">тап — прыжок (есть еще двойной).
+чтобы попасть в меню обнови страницу</p>
         <div class="btn-row" id="start-row" style="display:none;">
             <button id="start-btn">ЕЩЁ РАЗ</button>
             <button id="menu-btn" class="secondary">В МЕНЮ</button>
@@ -164,14 +164,10 @@
 
 <script>
 (() => {
-    // ============================================================
-    // ===== НАСТРОЙКА МУЗЫКИ =====
-    // Вставь сюда путь к своему аудиофайлу (mp3, ogg, wav).
-    // Например: 'music.mp3' (файл рядом с html) или 'https://example.com/track.mp3'
-    // Оставь пустым '', если музыка не нужна.
+    // ===== МУЗЫКА =====
+    // Файл music.mp3 должен лежать в одной папке с этим html
     const MUSIC_URL = 'music.mp3';
-    const MUSIC_VOLUME = 0.4; // громкость 0..1
-    // ============================================================
+    const MUSIC_VOLUME = 0.4;
 
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
@@ -190,12 +186,12 @@
 
     // ---------- Аудио ----------
     let bgMusic = null;
-    if (MUSIC_URL) {
+    try {
         bgMusic = new Audio(MUSIC_URL);
         bgMusic.loop = true;
         bgMusic.volume = MUSIC_VOLUME;
         bgMusic.preload = 'auto';
-    }
+    } catch (e) { bgMusic = null; }
 
     function startMusic() {
         if (!bgMusic) return;
@@ -350,9 +346,7 @@
     }
 
     startBtn.addEventListener('click', () => {
-        if (state === 'over') {
-            startGame(); // музыка продолжит с того же места
-        }
+        if (state === 'over') startGame();
     });
     menuBtn.addEventListener('click', () => {
         resetMusic();
@@ -408,7 +402,7 @@
         }
     }
 
-    // ---------- Надёжный AI мужика ----------
+    // ---------- AI мужика ----------
     function updateManAI() {
         let nearestTime = Infinity;
         let nearest = null;
@@ -439,7 +433,7 @@
             }
         }
 
-        // Страховка: если всё равно пересекается — поднять над препятствием
+        // Страховка
         for (const o of obstacles) {
             const overlapX = (o.x + o.w > man.x - man.w / 2) && (o.x < man.x + man.w / 2);
             if (!overlapX) continue;
@@ -483,7 +477,7 @@
                 nextSpawn = Math.max(55, 90 - score * 0.3) + Math.random() * 30;
             }
 
-            // --- Варюша ---
+            // Варюша
             varyusha.vy += GRAVITY;
             varyusha.y += varyusha.vy;
             if (varyusha.y >= GROUND_Y) {
@@ -498,7 +492,7 @@
             if (varyusha.squash < 0) varyusha.squash += 0.04;
             else if (varyusha.squash > 0) varyusha.squash -= 0.04;
 
-            // --- Мужик физика ---
+            // Мужик физика
             man.vy += GRAVITY;
             man.y += man.vy;
             if (man.y >= GROUND_Y) {
@@ -512,7 +506,7 @@
             man.runFrame += 0.2;
             man.bob = Math.sin(frame * 0.3) * 2;
 
-            // --- Позиционирование ---
+            // Позиционирование
             if (mode === 'run') {
                 const targetX = varyusha.x - 110 - Math.min(score * 0.5, 40);
                 man.x += (targetX - man.x) * 0.02;
@@ -533,7 +527,7 @@
                 updateManAI();
             }
 
-            // --- Препятствия ---
+            // Препятствия
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 const o = obstacles[i];
                 o.x -= speed;
@@ -815,4 +809,92 @@
         const legPhase = Math.sin(man.runFrame);
 
         ctx.strokeStyle = '#333';
-        ctx
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, -25);
+        ctx.lineTo(-8 + legPhase * 14, -2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(8, -25);
+        ctx.lineTo(8 - legPhase * 14, -2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#4a4a6a';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#4a4a6a';
+        ctx.beginPath();
+        ctx.moveTo(-20, -25);
+        ctx.lineTo(-20, -62);
+        ctx.lineTo(20, -62);
+        ctx.lineTo(20, -25);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd9b3';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#ffd9b3';
+        ctx.beginPath();
+        ctx.arc(0, -74, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#222';
+        ctx.beginPath();
+        ctx.arc(0, -78, 15, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-18, -80, 36, 4);
+
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(-5, -74, 4, 0, Math.PI * 2);
+        ctx.arc(5, -74, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = mode === 'chase' ? '#ff8800' : '#f00';
+        ctx.beginPath();
+        ctx.arc(-5, -74, 2.5, 0, Math.PI * 2);
+        ctx.arc(5, -74, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-9, -80);
+        ctx.lineTo(-2, -78);
+        ctx.moveTo(9, -80);
+        ctx.lineTo(2, -78);
+        ctx.stroke();
+
+        ctx.beginPath();
+        if (mode === 'chase') {
+            ctx.arc(0, -66, 4, 0, Math.PI * 2);
+        } else {
+            ctx.arc(0, -64, 4, Math.PI + 0.2, -0.2);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffd9b3';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        const reach = Math.sin(man.runFrame * 2) * 3;
+        ctx.beginPath();
+        ctx.moveTo(18, -55);
+        ctx.lineTo(32 + reach, -50);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(16, -45);
+        ctx.lineTo(30 + reach, -38);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+    loop();
+})();
+</script>
+</body>
+</html>
