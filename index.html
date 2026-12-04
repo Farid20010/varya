@@ -2,30 +2,41 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Варюша — Погоня</title>
 <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+    }
     body {
         background: #0b0b14;
         color: #fff;
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        height: 100vh;
-        overflow: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        touch-action: none;
     }
     #game-wrap {
         position: relative;
         width: 900px;
-        max-width: 96vw;
+        max-width: 100vw;
         border-radius: 18px;
         overflow: hidden;
         box-shadow: 0 20px 60px rgba(255, 0, 128, 0.25), 0 0 0 3px rgba(255,255,255,0.08);
     }
-    canvas { display: block; width: 100%; height: auto; background: linear-gradient(#1a1a2e, #16213e); }
+    canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: linear-gradient(#1a1a2e, #16213e);
+        touch-action: none;
+    }
     .hud {
         position: absolute;
         top: 14px;
@@ -33,15 +44,17 @@
         right: 18px;
         display: flex;
         justify-content: space-between;
+        align-items: center;
         font-weight: 800;
         font-size: 1.1rem;
         letter-spacing: 2px;
         text-shadow: 0 2px 8px rgba(0,0,0,0.7);
         pointer-events: none;
+        gap: 8px;
     }
     .hud .score { color: #00f2fe; }
     .hud .best { color: #ffd700; }
-    .hud .mode { color: #ff8c00; font-size: 0.9rem; }
+    .hud .mode { color: #ff8c00; font-size: 0.9rem; text-align: center; flex: 1; }
 
     .overlay {
         position: absolute;
@@ -53,9 +66,11 @@
         text-align: center;
         background: rgba(5, 5, 15, 0.85);
         backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
         z-index: 5;
         transition: opacity 0.25s;
-        padding: 20px;
+        padding: 16px;
+        overflow-y: auto;
     }
     .overlay.hidden { opacity: 0; pointer-events: none; }
     .overlay h1 {
@@ -63,11 +78,12 @@
         font-weight: 900;
         background: linear-gradient(90deg, #ff007f, #ff8c00, #ffd700, #00f2fe);
         -webkit-background-clip: text;
+        background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
     }
     .overlay p { color: #b0b0d0; margin-bottom: 8px; font-size: 1rem; }
-    .overlay .hint { font-size: 0.9rem; color: #8080a0; margin-top: 14px; }
+    .overlay .hint { font-size: 0.9rem; color: #8080a0; margin-top: 14px; white-space: pre-line; line-height: 1.4; }
 
     .btn-row {
         display: flex;
@@ -75,9 +91,11 @@
         margin-top: 18px;
         flex-wrap: wrap;
         justify-content: center;
+        width: 100%;
     }
     .overlay button {
-        padding: 14px 32px;
+        padding: 16px 32px;
+        min-height: 52px;
         font-size: 1rem;
         font-weight: 900;
         letter-spacing: 1px;
@@ -89,6 +107,7 @@
         cursor: pointer;
         box-shadow: 0 8px 24px rgba(255, 0, 128, 0.5);
         transition: transform 0.1s;
+        -webkit-tap-highlight-color: transparent;
     }
     .overlay button.secondary {
         background: linear-gradient(45deg, #333, #555);
@@ -99,10 +118,11 @@
 
     .mode-select {
         display: flex;
-        gap: 20px;
+        gap: 16px;
         margin-top: 16px;
         flex-wrap: wrap;
         justify-content: center;
+        width: 100%;
     }
     .mode-card {
         width: 220px;
@@ -112,8 +132,9 @@
         border: 2px solid rgba(255,255,255,0.15);
         cursor: pointer;
         transition: transform 0.15s, border-color 0.15s, background 0.15s;
+        -webkit-tap-highlight-color: transparent;
     }
-    .mode-card:hover {
+    .mode-card:hover, .mode-card:active {
         transform: translateY(-4px) scale(1.03);
         border-color: #ff007f;
         background: rgba(255, 0, 128, 0.12);
@@ -127,6 +148,70 @@
         letter-spacing: 1px;
     }
     .mode-card p { font-size: 0.8rem; color: #a0a0c0; margin: 0; }
+
+    /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+    @media (max-width: 700px) {
+        body { padding: 8px; }
+        #game-wrap {
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(255, 0, 128, 0.25), 0 0 0 2px rgba(255,255,255,0.08);
+        }
+        .hud {
+            top: 8px;
+            left: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            gap: 4px;
+        }
+        .hud .mode { font-size: 0.7rem; }
+        .overlay {
+            padding: 12px;
+            justify-content: flex-start;
+            padding-top: 24px;
+        }
+        .overlay h1 { font-size: 1.4rem; margin-bottom: 8px; }
+        .overlay p { font-size: 0.9rem; margin-bottom: 6px; }
+        .overlay .hint { font-size: 0.8rem; margin-top: 10px; }
+        .mode-select {
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+            margin-top: 12px;
+        }
+        .mode-card {
+            width: 100%;
+            padding: 14px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+        .mode-card .emoji { font-size: 2rem; margin-bottom: 0; flex-shrink: 0; }
+        .mode-card h2 { font-size: 0.95rem; margin-bottom: 4px; }
+        .mode-card p { font-size: 0.75rem; }
+        .btn-row { flex-direction: column; gap: 10px; }
+        .overlay button {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1rem;
+        }
+    }
+
+    /* Очень маленькие экраны (ландшафт на телефоне) */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .overlay { padding: 8px; }
+        .overlay h1 { font-size: 1.2rem; margin-bottom: 4px; }
+        .overlay p { font-size: 0.8rem; margin-bottom: 4px; }
+        .overlay .hint { font-size: 0.7rem; margin-top: 6px; }
+        .mode-select { flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .mode-card { width: 45%; padding: 8px; }
+        .mode-card .emoji { font-size: 1.4rem; }
+        .mode-card h2 { font-size: 0.75rem; margin-bottom: 2px; }
+        .mode-card p { font-size: 0.65rem; }
+        .btn-row { flex-direction: row; gap: 8px; margin-top: 10px; }
+        .overlay button { width: auto; padding: 10px 20px; font-size: 0.9rem; min-height: 44px; }
+    }
 </style>
 </head>
 <body>
@@ -144,17 +229,21 @@
         <div class="mode-select" id="mode-select">
             <div class="mode-card" data-mode="run">
                 <div class="emoji">🏃‍♀️💨</div>
-                <h2>ВАРЮША УБЕГАЕТ</h2>
-                <p>Прыгай через кактусы и птиц, мужик догоняет сзади.</p>
+                <div>
+                    <h2>ВАРЮША УБЕГАЕТ</h2>
+                    <p>Прыгай через кактусы и птиц, мужик догоняет сзади.</p>
+                </div>
             </div>
             <div class="mode-card" data-mode="chase">
                 <div class="emoji">🔪😈</div>
-                <h2>ВАРЮША С НОЖОМ</h2>
-                <p>Догони мужика! Он убегает и прыгает через препятствия.</p>
+                <div>
+                    <h2>ВАРЮША С НОЖОМ</h2>
+                    <p>Догони мужика! Он убегает и прыгает через препятствия.</p>
+                </div>
             </div>
         </div>
-        <p class="hint"> тап — прыжок (есть еще двойной).
-		чтобы попасть в меню обнови страницу</p>
+        <p class="hint">тап — прыжок (есть еще двойной).
+чтобы попасть в меню обнови страницу</p>
         <div class="btn-row" id="start-row" style="display:none;">
             <button id="start-btn">ЕЩЁ РАЗ</button>
             <button id="menu-btn" class="secondary">В МЕНЮ</button>
@@ -285,7 +374,6 @@
         scoreEl.innerText = 0;
         modeLabel.innerText = mode === 'run' ? 'ВАРЮША УБЕГАЕТ' : 'ВАРЮША С НОЖОМ';
         overlay.classList.add('hidden');
-        // на всякий случай прячем кнопки
         startRow.style.display = 'none';
         modeSelect.style.display = 'none';
     }
@@ -371,13 +459,11 @@
 
     // ---------- Надёжный AI мужика ----------
     function updateManAI() {
-        // 1) Прыжок заранее, если препятствие близко
         let nearestTime = Infinity;
         let nearest = null;
         for (const o of obstacles) {
-            // расстояние от мужика (его левого края) до правого края препятствия
             const dist = (o.x + o.w) - (man.x - man.w / 2);
-            if (dist < -30) continue; // уже позади
+            if (dist < -30) continue;
             const timeToHit = dist / Math.max(speed, 1);
             if (timeToHit < nearestTime) {
                 nearestTime = timeToHit;
@@ -387,7 +473,6 @@
 
         if (!nearest) return;
 
-        // Прыгаем за 18 кадров до столкновения (большой запас)
         const jumpLead = nearest.type === 'bird' ? 20 : 18;
         if (man.onGround && nearestTime <= jumpLead) {
             man.vy = JUMP_FORCE;
@@ -395,7 +480,6 @@
             man.onGround = false;
         }
 
-        // Двойной прыжок для высокой птицы
         if (!man.onGround && man.jumps < man.maxJumps && nearest.type === 'bird') {
             const birdLow = nearest.y > GROUND_Y - 60;
             if (!birdLow && nearestTime <= 10 && nearestTime > 0 && man.vy > -4) {
@@ -404,12 +488,10 @@
             }
         }
 
-        // 2) СТРАХОВКА: если препятствие прямо под мужиком и он ещё на земле —
-        //    принудительно поднимаем (не даём столкнуться)
+        // Страховка
         for (const o of obstacles) {
             const overlapX = (o.x + o.w > man.x - man.w / 2) && (o.x < man.x + man.w / 2);
             if (!overlapX) continue;
-            // Проверяем вертикальное перекрытие
             const manTop = man.y - man.h + 6;
             const manBottom = man.y;
             let oTop, oBottom;
@@ -422,7 +504,6 @@
             }
             const overlapY = manTop < oBottom && manBottom > oTop;
             if (overlapY) {
-                // Поднимаем мужика выше препятствия
                 man.y = Math.min(man.y, oTop - 8);
                 man.vy = Math.min(man.vy, -8);
                 man.onGround = false;
@@ -436,7 +517,7 @@
         frame++;
 
         if (state === 'running') {
-            speed = baseSpeed + Math.min(score * 0.01, 5); // мягче
+            speed = baseSpeed + Math.min(score * 0.01, 5);
             groundOffset = (groundOffset + speed) % 40;
 
             if (frame % 6 === 0) {
@@ -488,7 +569,6 @@
                     endGame('lose');
                 }
             } else {
-                // === РЕЖИМ ПОГОНИ ===
                 man.fleeTimer++;
                 const targetGap = 300 + Math.sin(man.fleeTimer * 0.025) * 80;
                 man.gap += (targetGap - man.gap) * 0.02;
@@ -509,7 +589,6 @@
                 if (o.type === 'bird') o.frame += 0.2;
                 if (o.x + o.w < -20) { obstacles.splice(i, 1); continue; }
 
-                // Варюша — обычная логика
                 if (collide(varyusha, o)) {
                     if (mode === 'run') {
                         endGame('lose');
@@ -517,8 +596,6 @@
                         spawnJumpParticles(varyusha.x, varyusha.y);
                     }
                 }
-                // В погоне мужик НЕ должен врезаться — поэтому игнорируем коллизию.
-                // (страховка в AI уже поднимает его)
             }
         }
 
